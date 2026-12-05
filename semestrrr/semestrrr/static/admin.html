@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/index-2ad66443d9a31d72e387241372b2a07d8af5232997e3bf8c5c91497b8d794e90.css" />
+    <title>Админ-панель - Alias Family</title>
+</head>
+<body>
+    <header id="iz5ca" class="oss-nav current-doc">
+        <div id="itdvq" class="oss-container">
+            <a href="/index.html" class="oss-nav__logo">Alias</a>
+            <nav id="ibe1w" class="navbar__menu">
+                <a href="/login.html" id="auth-link" class="oss-nav__link">Войти</a>
+                <a href="/cards.html" class="oss-nav__link">Карточки</a>
+                <a href="/rules.html" class="oss-nav__link">Правила</a>
+                <a href="/admin.html" id="admin-link" class="oss-nav__link" style="color: var(--color-danger); display: none;">Админка</a>
+                <a href="#" class="oss-btn oss-btn--primary oss-btn--sm">Играть</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="oss-container" style="padding-top: 150px; padding-bottom: 100px; min-height: 70vh;">
+        <h1 class="oss-h1" style="text-align: center;">Добавление карточки</h1>
+
+        <div class="oss-card" style="max-width: 500px; margin: 0 auto;">
+            <form id="addCardForm" style="display: flex; flex-direction: column; gap: 15px;">
+
+                <label style="color: white;">Тип колоды:</label>
+                <select id="deckType" required style="padding: 12px; border-radius: 6px; background: var(--color-bg); color: white; border: 1px solid var(--color-border);">
+                    <option value="Family">Семейные</option>
+                    <option value="Adult">Для взрослых</option>
+                    <option value="Task">Задания</option>
+                </select>
+
+                <label style="color: white;">Или загрузить картинку с ПК:</label>
+                <input type="file" id="imageFile" accept="image/*" style="padding: 10px; background: var(--color-bg); color: white; border-radius: 6px; border: 1px solid var(--color-border);">
+
+                <label style="color: white;">Ссылка на картинку:</label>
+                <input type="url" id="imageUrl" placeholder="/assets/cards/new_card.png" style="padding: 12px; border-radius: 6px; background: var(--color-bg); color: white; border: 1px solid var(--color-border);">
+
+                <label style="color: white;">Количество очков:</label>
+                <input type="number" id="points" value="1" min="1" max="10" required style="padding: 12px; border-radius: 6px; background: var(--color-bg); color: white; border: 1px solid var(--color-border);">
+
+                <button type="submit" class="oss-btn oss-btn--primary" style="margin-top: 10px;">Добавить карточку</button>
+            </form>
+            <p id="message" style="text-align: center; margin-top: 15px; font-weight: bold;"></p>
+        </div>
+    </main>
+
+    <footer id="iwqaij" class="oss-footer">
+        <div class="oss-container">
+            <div class="oss-footer__bottom"><p>Семестровая работа по ОРИСУ</p></div>
+        </div>
+    </footer>
+
+    <script>
+        fetch('/auth/me').then(res => res.text()).then(data => {
+            if (!data || data === "{}") return;
+            try {
+                const user = JSON.parse(data);
+                const authLink = document.getElementById('auth-link');
+                const adminLink = document.getElementById('admin-link');
+                if (authLink) { authLink.textContent = `Выйти (${user.login})`; authLink.href = '/auth/logout'; authLink.style.color = 'var(--color-accent)'; }
+                if (adminLink && user.role === 'Admin') { adminLink.style.display = 'block'; }
+            } catch (e) { }
+        });
+
+        document.getElementById('addCardForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const messageEl = document.getElementById('message');
+
+            const deckType = document.getElementById('deckType').value;
+            const imageUrl = document.getElementById('imageUrl').value;
+            const points = document.getElementById('points').value;
+            const fileInput = document.getElementById('imageFile');
+
+            let base64Image = "";
+
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                base64Image = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file); 
+                });
+            } else if (!imageUrl) {
+                messageEl.style.color = 'var(--color-danger)';
+                messageEl.textContent = 'Укажите ссылку ИЛИ выберите файл!';
+                return;
+            }
+
+            messageEl.style.color = 'var(--color-text-muted)';
+            messageEl.textContent = 'Загрузка...';
+
+            try {
+                const response = await fetch('/api/cards/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `deckType=${deckType}&imageUrl=${encodeURIComponent(imageUrl)}&points=${points}&base64Image=${encodeURIComponent(base64Image)}`
+                });
+
+                const text = await response.text();
+
+                if (response.ok) {
+                    messageEl.style.color = 'var(--color-success)';
+                    messageEl.textContent = 'Успешно добавлено!';
+                    document.getElementById('addCardForm').reset();
+                } else {
+                    messageEl.style.color = 'var(--color-danger)';
+                    messageEl.textContent = text.includes('401') ? 'Вы не вошли!' : (text.includes('403') ? 'Вы не админ!' : 'Ошибка: ' + text);
+                }
+            } catch (err) {
+                messageEl.style.color = 'var(--color-danger)';
+                messageEl.textContent = 'Ошибка сети';
+            }
+        });
+    </script>
+</body>
+</html>

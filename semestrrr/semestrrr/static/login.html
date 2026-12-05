@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вход</title>
+<meta name="generator" content="Silex v3.10.0">
+<link rel="stylesheet" href="/css/login-ec7b4459ce091f3b1aeee69dfa98a3075fe060d94121c78235e2f20f247c0866.css" />
+<style>a:link{color:inherit;}</style>
+
+<title>Login</title>
+
+
+</head>
+<body id="i59iop">
+    <div class="oss-container" style="padding-top: 150px; max-width: 400px; margin: 0 auto;">
+        <div class="oss-card">
+            <h2 id="formTitle" style="text-align: center; margin-bottom: 20px; color: var(--color-text);">Вход в систему</h2>
+
+            <form id="loginForm" style="display: flex; flex-direction: column; gap: 15px;">
+                <input type="text" id="loginInput" name="login" placeholder="Логин" required autocomplete="off"
+                       style="padding: 12px; border-radius: 6px; border: 1px solid var(--color-border); background: var(--color-bg); color: white;">
+                <input type="password" id="passwordInput" name="password" placeholder="Пароль" required autocomplete="new-password"
+                       style="padding: 12px; border-radius: 6px; border: 1px solid var(--color-border); background: var(--color-bg); color: white;">
+                <button type="submit" class="oss-btn oss-btn--primary" style="justify-content: center;">Войти</button>
+            </form>
+
+            <form id="registerForm" style="display: none; flex-direction: column; gap: 15px;">
+                <input type="text" id="regLoginInput" name="login" placeholder="Придумайте логин" required autocomplete="off"
+                       style="padding: 12px; border-radius: 6px; border: 1px solid var(--color-border); background: var(--color-bg); color: white;">
+                <input type="password" id="regPasswordInput" name="password" placeholder="Придумайте пароль" required autocomplete="new-password"
+                       style="padding: 12px; border-radius: 6px; border: 1px solid var(--color-border); background: var(--color-bg); color: white;">
+                <button type="submit" class="oss-btn oss-btn--primary" style="justify-content: center;">Зарегистрироваться</button>
+            </form>
+
+            <p id="messageEl" style="text-align: center; margin-top: 15px; font-weight: bold;"></p>
+
+            <p style="text-align: center; margin-top: 20px; color: var(--color-text-muted); font-size: 0.9rem;">
+                <span id="toggleText">Нет аккаунта?</span>
+                <a href="#" id="toggleBtn" style="color: var(--color-accent); text-decoration: none;">Создать</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function () {
+            document.getElementById('loginInput').value = '';
+            document.getElementById('passwordInput').value = '';
+        };
+
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const formTitle = document.getElementById('formTitle');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const toggleText = document.getElementById('toggleText');
+        const messageEl = document.getElementById('messageEl');
+
+        let isLoginMode = true;
+
+        toggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            isLoginMode = !isLoginMode;
+            messageEl.textContent = ''; 
+
+            if (isLoginMode) {
+                formTitle.textContent = 'Вход в систему';
+                loginForm.style.display = 'flex';
+                registerForm.style.display = 'none';
+                toggleText.textContent = 'Нет аккаунта?';
+                toggleBtn.textContent = 'Создать';
+            } else {
+                formTitle.textContent = 'Регистрация';
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'flex';
+                toggleText.textContent = 'Уже есть аккаунт?';
+                toggleBtn.textContent = 'Войти';
+            }
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await sendAuthRequest('/auth/login',
+                document.getElementById('loginInput').value,
+                document.getElementById('passwordInput').value);
+        });
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await sendAuthRequest('/auth/register',
+                document.getElementById('regLoginInput').value,
+                document.getElementById('regPasswordInput').value);
+        });
+
+        async function sendAuthRequest(url, login, password) {
+            messageEl.style.color = 'var(--color-danger)';
+
+            const loginRegex = /^[a-zA-Z0-9]{3,20}$/;
+            const passRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
+
+            if (!loginRegex.test(login)) {
+                messageEl.textContent = 'Логин: от 3 до 20 символов (только англ. буквы и цифры).';
+                return; 
+            }
+
+            if (!passRegex.test(password)) {
+                messageEl.textContent = 'Пароль: минимум 6 символов, хотя бы 1 буква и 1 цифра.';
+                return; 
+            }
+
+            messageEl.style.color = 'var(--color-text-muted)';
+            messageEl.textContent = 'Загрузка...';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `login=${encodeURIComponent(login)}&password=${encodeURIComponent(password)}`,
+                    redirect: 'manual'
+                });
+
+                if (response.status === 303 || response.status === 0 || response.type === 'opaqueredirect') {
+                    window.location.href = '/index.html'; 
+                } else {
+                    const errorText = await response.text();
+                    messageEl.style.color = 'var(--color-danger)';
+                    messageEl.textContent = errorText.includes('401') ? 'Неверный логин или пароль' : 'Ошибка сервера';
+                }
+            } catch (err) {
+                messageEl.style.color = 'var(--color-danger)';
+                messageEl.textContent = 'Ошибка подключения к серверу.';
+            }
+        }
+    </script>
+</body>
+</html>

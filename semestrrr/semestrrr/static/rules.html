@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="Silex v3.10.0">
+    <title>Правила</title>
+    <link rel="stylesheet" href="/css/rules-5944994ebce0652e0ed0a22cca1feaffc751e1a02a9b635299bfd5066f688952.css" />
+    <style>
+        a:link {
+            color: inherit;
+        }
+    </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('nav a');
+
+            const linksMap = new Map();
+            navLinks.forEach(link => {
+                if (link.hash) {
+                    const id = link.hash.substring(1);
+                    if (document.getElementById(id)) linksMap.set(id, link);
+                }
+            });
+
+            let isManualScrolling = false;
+            let scrollTimeout;
+
+            function activateId(id) {
+                const targetLink = linksMap.get(id);
+                if (!targetLink) return;
+
+                navLinks.forEach(link => link.classList.remove('active'));
+
+                targetLink.classList.add('active');
+            }
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '-10% 0px -80% 0px',
+                threshold: 0
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                if (isManualScrolling) return;
+
+                const visibleEntries = entries.filter(e => e.isIntersecting);
+
+                if (visibleEntries.length > 0) {
+                    visibleEntries.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                    activateId(visibleEntries[0].target.id);
+                }
+            }, observerOptions);
+
+            sections.forEach(section => observer.observe(section));
+
+            navLinks.forEach(link => {
+                if (!link.hash) return;
+                link.addEventListener('click', (e) => {
+                    if (link.pathname !== window.location.pathname && link.pathname !== '') return;
+                    e.preventDefault();
+                    const targetId = link.hash.substring(1);
+                    const targetSection = document.getElementById(targetId);
+
+                    if (targetSection) {
+                        activateId(targetId);
+                        isManualScrolling = true;
+                        targetSection.scrollIntoView({ behavior: 'smooth' });
+
+                        if (scrollTimeout) clearTimeout(scrollTimeout);
+                        scrollTimeout = setTimeout(() => { isManualScrolling = false; }, 800);
+                    }
+                });
+            });
+
+            const currentHash = window.location.hash.substring(1);
+            if (currentHash && document.getElementById(currentHash)) {
+                activateId(currentHash);
+            } else if (sections.length > 0 && window.scrollY < 100) {
+                activateId(sections[0].id);
+            }
+        });
+    </script>
+    <title>Rules</title>
+
+
+</head>
+<body id="page-doc" class="page-doc">
+    <a href="#main-content" id="ifo86lk-2" class="skip-link">skip-to-main-content</a>
+    <header id="iz5ca-3" class="oss-nav current-doc">
+        <div id="itdvq-3" class="oss-container">
+            <a href="/" class="oss-nav__logo" id="i358f-3">Alias</a>
+            <input type="checkbox" id="nav-toggle" class="navbar__checkbox">
+            <nav id="ibe1w" class="navbar__menu">
+                <a href="/login.html" id="auth-link" class="oss-nav__link">Войти</a>
+                <a href="/cards.html" class="oss-nav__link">Карточки</a>
+                <a href="/rules.html" class="oss-nav__link">Правила</a>
+
+                <a href="/admin.html" id="admin-link" class="oss-nav__link" style="color: var(--color-danger); display: none;">Админка</a>
+
+                <a href="#" class="oss-btn oss-btn--primary oss-btn--sm">Играть</a>
+            </nav>
+            <div for="nav-toggle" id="ixcwdug-2-3" class="navbar__toggle">☰</div>
+        </div>
+    </header>
+
+    <main id="main-content" class="" tabindex="-1">
+        <section id="itfojm" class="oss-hero oss-hero__doc">
+            <div id="idh7gk" class="oss-container">
+                <h1 id="iiv6fj" class="oss-h1">Правила</h1>
+                <p id="ikpzyn" class="oss-body-lg">Подробные правила для игры</p>
+            </div>
+        </section>
+
+        <section id="iosval" class="oss-section">
+            <div id="ifok8d" class="oss-container">
+                <div id="izs5ko" class="oss-docs">
+                    <aside id="i7qprg">
+                        <nav id="iws4mj" class="oss-toc">
+                            <p id="inihv4" class="oss-toc__title">Содержание</p>
+                            <ul id="itfbb9" class="oss-toc__list">
+                            </ul>
+                        </nav>
+                    </aside>
+                    <div id="irsyvl" class="oss-docs__content">
+
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="iwqaij-3" class="oss-footer">
+        <div id="ivsi6j-3" class="oss-container">
+            <div draggable="true" id="i58k9g-2-3" class="oss-footer__bottom">
+                <p draggable="true" id="iha89s000-2-3">Семестровая работа по ОРИСУ</p>
+            </div>
+        </div>
+    </footer>
+
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const tocResponse = await fetch('/api/rules/toc');
+            document.getElementById('itfbb9').innerHTML = await tocResponse.text();
+
+            const contentResponse = await fetch('/api/rules/content');
+            document.getElementById('irsyvl').innerHTML = await contentResponse.text();
+
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('nav a');
+
+            const linksMap = new Map();
+            navLinks.forEach(link => {
+                if (link.hash) {
+                    const id = link.hash.substring(1);
+                    if (document.getElementById(id)) linksMap.set(id, link);
+                }
+            });
+
+            let isManualScrolling = false;
+            let scrollTimeout;
+
+            function activateId(id) {
+                const targetLink = linksMap.get(id);
+                if (!targetLink) return;
+                navLinks.forEach(link => link.classList.remove('active'));
+                targetLink.classList.add('active');
+            }
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '-10% 0px -80% 0px',
+                threshold: 0
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                if (isManualScrolling) return;
+                const visibleEntries = entries.filter(e => e.isIntersecting);
+                if (visibleEntries.length > 0) {
+                    visibleEntries.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                    activateId(visibleEntries[0].target.id);
+                }
+            }, observerOptions);
+
+            sections.forEach(section => observer.observe(section));
+
+            navLinks.forEach(link => {
+                if (!link.hash) return;
+                link.addEventListener('click', (e) => {
+                    if (link.pathname !== window.location.pathname && link.pathname !== '') return;
+                    e.preventDefault();
+                    const targetId = link.hash.substring(1);
+                    const targetSection = document.getElementById(targetId);
+
+                    if (targetSection) {
+                        activateId(targetId);
+                        isManualScrolling = true;
+                        targetSection.scrollIntoView({ behavior: 'smooth' });
+
+                        if (scrollTimeout) clearTimeout(scrollTimeout);
+                        scrollTimeout = setTimeout(() => { isManualScrolling = false; }, 800);
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/auth/me')
+                .then(res => res.text())
+                .then(data => {
+                    if (!data || data === "{}" || data.trim() === "") return;
+
+                    try {
+                        const user = JSON.parse(data);
+
+                        const authLink = document.getElementById('auth-link');
+                        const adminLink = document.getElementById('admin-link');
+
+                        if (authLink) {
+                            authLink.textContent = `Выйти (${user.login})`;
+                            authLink.href = '/auth/logout';
+                            authLink.style.color = 'var(--color-accent)';
+                        }
+
+                        if (adminLink && user.role === 'Admin') {
+                            adminLink.style.display = 'block';
+                        }
+                    } catch (e) {
+                        console.error("Ошибка чтения данных пользователя:", e);
+                    }
+                })
+                .catch(err => console.error("Ошибка проверки авторизации:", err));
+        });
+    </script>
+</body>
+</html>

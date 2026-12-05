@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Карточки</title>
+<link rel="stylesheet" href="/css/cards-de39ad922c6ae4b7e290087c7d0fddcab11a253dcc91e85ef758284fafeb268a.css" />
+<style>a:link{color:inherit;}</style>
+
+<title>Cards</title>
+
+
+</head>
+<body id="page-com" class="page-com">
+    <a href="#main-content" id="ifo86lk-3" class="skip-link">skip-to-main-content</a>
+    <header id="iz5ca-4" class="oss-nav current-doc">
+        <div id="itdvq-4" class="oss-container">
+            <a href="/" class="oss-nav__logo" id="i358f-4">Alias</a>
+            <input type="checkbox" id="nav-toggle" class="navbar__checkbox">
+            <nav id="ibe1w" class="navbar__menu">
+                <a href="/login.html" id="auth-link" class="oss-nav__link">Войти</a>
+                <a href="/cards.html" class="oss-nav__link">Карточки</a>
+                <a href="/rules.html" class="oss-nav__link">Правила</a>
+
+                <a href="/admin.html" id="admin-link" class="oss-nav__link" style="color: var(--color-danger); display: none;">Админка</a>
+
+                <a href="#" class="oss-btn oss-btn--primary oss-btn--sm">Играть</a>
+            </nav>
+            <div for="nav-toggle" id="ixcwdug-2-4" class="navbar__toggle">☰</div>
+        </div>
+    </header>
+
+    <main id="main-content" class="" tabindex="-1">
+        <section id="iu2vqd" class="oss-hero">
+            <div id="iio37b" class="oss-container">
+                <h1 id="iw1w8j" class="oss-h1">Игровые карточки</h1>
+            </div>
+        </section>
+        <section id="ihwngj" class="oss-section">
+            <div id="i9vnek" class="oss-container" style="text-align: center; padding-top: 20px;">
+
+                <div style="display: flex; gap: 15px; margin-bottom: 40px; justify-content: center; flex-wrap: wrap;">
+                    <button class="oss-btn oss-btn--primary" onclick="loadCards('Family')">Семейные</button>
+                    <button class="oss-btn oss-btn--primary" onclick="loadCards('Adult')">Для взрослых</button>
+                    <button class="oss-btn oss-btn--primary" onclick="loadCards('Task')">Задания</button>
+                </div>
+
+                <div id="cards-container" class="oss-grid oss-grid--3" style="gap: 20px;">
+                    <p style="grid-column: 1 / -1; color: grey;">Выберите категорию, чтобы загрузить карточки...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="iwqaij-3-2" class="oss-footer">
+        <div id="ivsi6j-3-2" class="oss-container">
+            <div draggable="true" id="i58k9g-2-3-2" class="oss-footer__bottom">
+                <p draggable="true" id="iha89s000-2-3-2">Семестровая работа по ОРИСУ</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function loadCards(deckType) {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '<p style="grid-column: 1 / -1; color: white;">Загрузка...</p>';
+
+            fetch(`/api/cards?deck=${deckType}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Ошибка сервера');
+                    return response.text();
+                })
+                .then(html => {
+                    container.innerHTML = html;
+                })
+                .catch(error => {
+                    container.innerHTML = `<p style="color: red; grid-column: 1 / -1;">Ошибка: ${error.message}</p>`;
+                });
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/auth/me')
+                .then(res => res.text())
+                .then(data => {
+                    if (!data || data === "{}" || data.trim() === "") return;
+
+                    try {
+                        const user = JSON.parse(data);
+
+                        const authLink = document.getElementById('auth-link');
+                        const adminLink = document.getElementById('admin-link');
+
+                        if (authLink) {
+                            authLink.textContent = `Выйти (${user.login})`;
+                            authLink.href = '/auth/logout';
+                            authLink.style.color = 'var(--color-accent)';
+                        }
+
+                        if (adminLink && user.role === 'Admin') {
+                            adminLink.style.display = 'block';
+                        }
+                    } catch (e) {
+                        console.error("Ошибка чтения данных пользователя:", e);
+                    }
+                })
+                .catch(err => console.error("Ошибка проверки авторизации:", err));
+        });
+    </script>
+</body>
+</html>

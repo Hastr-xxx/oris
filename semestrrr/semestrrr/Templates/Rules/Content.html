@@ -1,0 +1,6 @@
+﻿${for rule in Items}
+<section id='${rule.AnchorId}' style='margin-bottom: 2rem;'>
+    <h2 class='oss-h2'>${rule.Title}</h2>
+    <p style='line-height: 1.6; color: var(--color-text-muted);'>${rule.Content}</p>
+</section>
+${endfor}
