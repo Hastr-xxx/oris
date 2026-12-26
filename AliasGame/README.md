@@ -1,5 +1,4 @@
-ссылка на геймплей - https://drive.google.com/file/d/1ITMZSQOjMuckHUJ-PrxC3lj49-uUtamX/view?usp=drive_link
- 
+
  - Инструкция по запуску
 
 	Требования
