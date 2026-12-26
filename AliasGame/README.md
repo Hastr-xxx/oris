@@ -1,4 +1,6 @@
-﻿- Инструкция по запуску
+ссылка на геймплей - https://drive.google.com/file/d/1ITMZSQOjMuckHUJ-PrxC3lj49-uUtamX/view?usp=drive_link
+ 
+ - Инструкция по запуску
 
 	Требования
 	Visual Studio 2022 с установленными компонентами «Разработка классических приложений .NET» и «Разработка с помощью .NET Multi-platform App UI (MAUI)».
