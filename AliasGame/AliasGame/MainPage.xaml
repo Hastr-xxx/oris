@@ -1,0 +1,410 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="AliasGame.MainPage"
+    Title="AliasGame"
+    BackgroundColor="#0F1117">
+
+    <Grid Padding="20">
+        <Grid MaximumWidthRequest="920" HorizontalOptions="Fill" VerticalOptions="Fill">
+
+            <VerticalStackLayout
+                x:Name="LoginLayout"
+                Spacing="18"
+                VerticalOptions="Center"
+                MaximumWidthRequest="420"
+                HorizontalOptions="Center">
+
+                <Label
+                    Text="ALIAS"
+                    FontSize="44"
+                    FontAttributes="Bold"
+                    TextColor="#F1F5F9"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    Text="Объясняй слова — забирай очки"
+                    FontSize="16"
+                    TextColor="#94A3B8"
+                    HorizontalOptions="Center"
+                    Margin="0,0,0,8" />
+
+                <Border BackgroundColor="#181B22" Stroke="#2A2F3A" StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16" Padding="18">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Ваш никнейм" TextColor="#CBD5E1" FontSize="14" />
+                        <Entry
+                            x:Name="NicknameEntry"
+                            Placeholder="Например, Alex"
+                            PlaceholderColor="#64748B"
+                            TextColor="#F1F5F9"
+                            BackgroundColor="#11141A" />
+
+                        <Label Text="Ваша почта" TextColor="#CBD5E1" FontSize="14" />
+                        <Entry
+                            x:Name="EmailEntry"
+                            Placeholder="alex@mail.ru"
+                            PlaceholderColor="#64748B"
+                            TextColor="#F1F5F9"
+                            BackgroundColor="#11141A"
+                            Keyboard="Email" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button
+                    x:Name="ConnectButton"
+                    Text="Подключиться к серверу"
+                    Clicked="ConnectButton_Clicked"
+                    BackgroundColor="#3A6EA5"
+                    TextColor="#F8FAFC"
+                    FontAttributes="Bold"
+                    FontSize="16"
+                    CornerRadius="12"
+                    HeightRequest="48" />
+
+                <Label
+                    x:Name="LoginStatusLabel"
+                    TextColor="#D4A84B"
+                    HorizontalOptions="Center"
+                    FontSize="14" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout
+                x:Name="LobbyLayout"
+                IsVisible="False"
+                Spacing="16"
+                VerticalOptions="Center"
+                MaximumWidthRequest="520"
+                HorizontalOptions="Center">
+
+                <Label
+                    Text="Ожидание игроков"
+                    FontSize="28"
+                    FontAttributes="Bold"
+                    TextColor="#F1F5F9"
+                    HorizontalOptions="Center" />
+
+                <Label
+                    x:Name="LobbyCountLabel"
+                    Text="Подключено: 1 / 4"
+                    FontSize="16"
+                    TextColor="#4E9F85"
+                    HorizontalOptions="Center" />
+
+                <Button
+                    x:Name="StartGameButton"
+                    Text="Начать игру"
+                    Clicked="StartGameButton_Clicked"
+                    IsEnabled="False"
+                    BackgroundColor="#B7892E"
+                    TextColor="#F8FAFC"
+                    FontAttributes="Bold"
+                    FontSize="15"
+                    CornerRadius="12"
+                    HeightRequest="46"
+                    WidthRequest="240"
+                    HorizontalOptions="Center" />
+
+                <Border BackgroundColor="#181B22" Stroke="#2A2F3A" StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16" Padding="12">
+                    <CollectionView x:Name="LobbyPlayersView" HeightRequest="200">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="8,6" ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Nickname}" TextColor="#E2E8F0" FontSize="16" />
+                                    <Label Grid.Column="1" Text="{Binding Email}" TextColor="#94A3B8" FontSize="13" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Border>
+
+                <Label
+                    Text="Игра начнётся, когда один из игроков нажмёт «Начать игру» (от 2 до 4 человек)."
+                    TextColor="#94A3B8"
+                    HorizontalOptions="Center"
+                    HorizontalTextAlignment="Center"
+                    FontSize="14" />
+            </VerticalStackLayout>
+
+            <Grid x:Name="GameLayout" IsVisible="False"
+                  RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*" RowSpacing="14">
+
+                <Border BackgroundColor="#181B22" Stroke="#2A2F3A" StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16" Padding="16,12" HorizontalOptions="Fill">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label x:Name="TurnInfoLabel" Text="Ход: —"
+                                   TextColor="#F1F5F9" FontSize="18" FontAttributes="Bold" />
+                            <Label x:Name="WordIndexLabel" Text="Номер слова: —"
+                                   TextColor="#D4A84B" FontSize="14" />
+                        </VerticalStackLayout>
+
+                        <HorizontalStackLayout Grid.Column="1" Spacing="18" VerticalOptions="Center">
+                            <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="End">
+                                <Label x:Name="TimerLabel" Text="60 сек"
+                                       TextColor="#60A5FA" FontSize="22" FontAttributes="Bold"
+                                       HorizontalOptions="End" />
+                                <ProgressBar x:Name="TimerProgressBar"
+                                             Progress="1"
+                                             ProgressColor="#60A5FA"
+                                             BackgroundColor="#262B36"
+                                             WidthRequest="140" />
+                            </VerticalStackLayout>
+
+                            <Button
+                                Text="Завершить"
+                                Clicked="EndGameButton_Clicked"
+                                BackgroundColor="#9B2C2C"
+                                TextColor="#F8FAFC"
+                                FontSize="13"
+                                Padding="14,8"
+                                CornerRadius="10"
+                                HeightRequest="38"
+                                VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" BackgroundColor="#181B22" Stroke="#2A2F3A" StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16" Padding="10,6" HorizontalOptions="Fill">
+                    <CollectionView x:Name="PlayersCollectionView" HeightRequest="105">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="8,4" ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Nickname}" TextColor="#E2E8F0" FontSize="15" />
+                                    <Label Grid.Column="1" Text="{Binding Score, StringFormat='{0} очк.'}"
+                                           TextColor="#4E9F85" FontSize="15" FontAttributes="Bold" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Border>
+
+                <Border
+                    x:Name="MainCardBorder"
+                    Grid.Row="2"
+                    BackgroundColor="#F3F5F8"
+                    Stroke="#2A2F3A"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Fill">
+
+                    <Grid RowDefinitions="Auto,*" ColumnDefinitions="*" RowSpacing="14">
+
+                        <Border
+                            x:Name="TaskPanel"
+                            Grid.Row="0"
+                            IsVisible="False"
+                            HorizontalOptions="Fill"
+                            BackgroundColor="#FEF6E4"
+                            Stroke="#E5C07B"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 14"
+                            Padding="12">
+                            <VerticalStackLayout Spacing="8" HorizontalOptions="Fill">
+                                <Label Text="Дополнительное задание (+3 балла)"
+                                       TextColor="#8A6116" FontAttributes="Bold" FontSize="13" />
+                                <Label x:Name="TaskTextLabel"
+                                       TextColor="#5C4308"
+                                       FontSize="16"
+                                       LineBreakMode="WordWrap"
+                                       HorizontalOptions="Fill" />
+
+                                <HorizontalStackLayout x:Name="TaskButtonsLayout" IsVisible="False" Spacing="10">
+                                    <Button
+                                        x:Name="TaskDoneButton"
+                                        Text="Выполнено (+3)"
+                                        Clicked="TaskDoneButton_Clicked"
+                                        BackgroundColor="#2F855A"
+                                        TextColor="#F8FAFC"
+                                        FontSize="13"
+                                        CornerRadius="10"
+                                        Padding="14,8"
+                                        HeightRequest="38" />
+                                    <Button
+                                        x:Name="TaskFailButton"
+                                        Text="Не выполнено"
+                                        Clicked="TaskFailButton_Clicked"
+                                        BackgroundColor="#64748B"
+                                        TextColor="#F8FAFC"
+                                        FontSize="13"
+                                        CornerRadius="10"
+                                        Padding="14,8"
+                                        HeightRequest="38" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="18"
+                                             HorizontalOptions="Fill">
+
+                            <Grid x:Name="WordsGrid"
+                                  ColumnDefinitions="*,*"
+                                  RowDefinitions="Auto,Auto,Auto,Auto"
+                                  ColumnSpacing="12"
+                                  RowSpacing="12" />
+
+                            <Button
+                                x:Name="ReadyButton"
+                                Text="Готов — запустить таймер (60 сек)"
+                                Clicked="ReadyButton_Clicked"
+                                IsVisible="False"
+                                BackgroundColor="#3A6EA5"
+                                TextColor="#F8FAFC"
+                                FontAttributes="Bold"
+                                FontSize="17"
+                                CornerRadius="14"
+                                HeightRequest="56"
+                                WidthRequest="340"
+                                HorizontalOptions="Center" />
+
+                            <Label
+                                x:Name="CardHintLabel"
+                                Text="Нажмите «Готов» и выберите колоду."
+                                TextColor="#475569"
+                                HorizontalOptions="Center"
+                                HorizontalTextAlignment="Center"
+                                FontSize="18"
+                                FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="3" BackgroundColor="#181B22" Stroke="#2A2F3A" StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16" Padding="16,14" HorizontalOptions="Fill">
+                    <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12" WidthRequest="640">
+                            <Button
+                                x:Name="KidsDeckButton"
+                                Grid.Column="0"
+                                Text="Детская (+1)"
+                                Clicked="KidsDeckButton_Clicked"
+                                BackgroundColor="#2F855A"
+                                TextColor="#F8FAFC"
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                CornerRadius="12"
+                                HeightRequest="46" />
+
+                            <Button
+                                x:Name="AdultsDeckButton"
+                                Grid.Column="1"
+                                Text="Взрослая (+2)"
+                                Clicked="AdultsDeckButton_Clicked"
+                                BackgroundColor="#B85D2B"
+                                TextColor="#F8FAFC"
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                CornerRadius="12"
+                                HeightRequest="46" />
+
+                            <Button
+                                x:Name="DrawTaskButton"
+                                Grid.Column="2"
+                                Text="Задание (+3)"
+                                Clicked="DrawTaskButton_Clicked"
+                                BackgroundColor="#B7892E"
+                                TextColor="#F8FAFC"
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                CornerRadius="12"
+                                HeightRequest="46" />
+                        </Grid>
+
+                        <Grid x:Name="WordResultGrid"
+                              IsVisible="False"
+                              ColumnDefinitions="*,*"
+                              ColumnSpacing="12"
+                              WidthRequest="640">
+                            <Button
+                                x:Name="GuessButton"
+                                Grid.Column="0"
+                                Text="Угадали!"
+                                Clicked="GuessButton_Clicked"
+                                BackgroundColor="#2F855A"
+                                TextColor="#F8FAFC"
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                CornerRadius="12"
+                                HeightRequest="46" />
+
+                            <Button
+                                x:Name="SkipButton"
+                                Grid.Column="1"
+                                Text="Пропустить"
+                                Clicked="SkipButton_Clicked"
+                                BackgroundColor="#9B2C2C"
+                                TextColor="#F8FAFC"
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                CornerRadius="12"
+                                HeightRequest="46" />
+                        </Grid>
+
+                        <Label x:Name="StatusMessageLabel"
+                               TextColor="#94A3B8"
+                               FontSize="13"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <VerticalStackLayout
+                x:Name="GameOverLayout"
+                IsVisible="False"
+                Spacing="18"
+                VerticalOptions="Center"
+                MaximumWidthRequest="520"
+                HorizontalOptions="Center">
+
+                <Border
+                    x:Name="WinnerBorder"
+                    BackgroundColor="#E5C07B"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="20">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="ПОБЕДИТЕЛЬ" FontSize="15" TextColor="#5C4308"
+                               FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label x:Name="WinnerNameLabel" FontSize="28" TextColor="#1E293B"
+                               FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label x:Name="WinnerEmailLabel" FontSize="15" TextColor="#334155"
+                               HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                        <Label x:Name="WinnerScoreLabel" FontSize="22" TextColor="#1E293B"
+                               FontAttributes="Bold" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border BackgroundColor="#181B22" Stroke="#2A2F3A" StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16" Padding="14">
+                    <CollectionView x:Name="FinalPlayersView" HeightRequest="190">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="8,6" ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Nickname}" TextColor="#E2E8F0" FontSize="16" />
+                                    <Label Grid.Column="1" Text="{Binding Score, StringFormat='{0} очк.'}"
+                                           TextColor="#4E9F85" FontSize="16" FontAttributes="Bold" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Border>
+
+                <Button
+                    Text="Выйти из приложения"
+                    Clicked="RestartButton_Clicked"
+                    BackgroundColor="#3A6EA5"
+                    TextColor="#F8FAFC"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    HeightRequest="48"
+                    WidthRequest="260"
+                    HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

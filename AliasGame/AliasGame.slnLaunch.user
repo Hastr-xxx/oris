@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "Новый профиль",
+    "Projects": [
+      {
+        "Path": "AliasGame.Server\\AliasGame.Server.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "AliasGame\\AliasGame.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
